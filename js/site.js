@@ -34,9 +34,9 @@
     });
   }
 
-  // Hero: the still drifts slower than the page as you leave the threshold.
+  // Hero scroll depth is owned by hero.js when the layered hero is present.
   var parallax = document.querySelector(".threshold-parallax");
-  if (parallax && !reduce) {
+  if (parallax && !reduce && !document.querySelector("[data-hero]")) {
     var ticking = false;
     function paintHero() {
       ticking = false;

@@ -17,6 +17,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/site.css">
+  <script src="/js/hero.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#page">Skip to Content</a>
@@ -43,9 +44,12 @@
 <main id="page">
 
 <section class="threshold" aria-label="Heavenly Wickedness">
-  <div class="threshold-bg" aria-hidden="true">
+  <div class="threshold-bg" aria-hidden="true" data-hero data-sky="/assets/img/hero-sky" data-field="/assets/img/hero-field" data-figures="/assets/img/hero-figures" data-widths="1400,2000,3200">
     <div class="threshold-parallax">
-      <img class="hero-still" src="/assets/img/hero-couple-800.webp" srcset="/assets/img/hero-couple-800.webp 800w, /assets/img/hero-couple-1400.webp 1400w, /assets/img/hero-couple-2000.webp 2000w, /assets/img/hero-couple-3200.webp 3200w" sizes="100vw" alt="" width="3200" height="2197" fetchpriority="high" decoding="async">
+      <picture>
+  <source type="image/avif" srcset="/assets/img/hero-couple-800.avif 800w, /assets/img/hero-couple-1400.avif 1400w, /assets/img/hero-couple-2000.avif 2000w, /assets/img/hero-couple-3200.avif 3200w, /assets/img/hero-couple-4608.avif 4608w" sizes="100vw">
+  <img class="hero-still" src="/assets/img/hero-couple-800.webp" srcset="/assets/img/hero-couple-800.webp 800w, /assets/img/hero-couple-1400.webp 1400w, /assets/img/hero-couple-2000.webp 2000w, /assets/img/hero-couple-3200.webp 3200w, /assets/img/hero-couple-4608.webp 4608w" sizes="100vw" alt="" width="4608" height="3164" fetchpriority="high" decoding="async">
+</picture>
     </div>
   </div>
   <div class="light" aria-hidden="true"></div>

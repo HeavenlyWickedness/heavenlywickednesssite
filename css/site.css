@@ -153,18 +153,27 @@ body.menu-open .menu nav a:nth-child(5) { transition-delay: .2s; }
   display: grid; place-items: end center;
 }
 .threshold-bg { position: absolute; inset: 0; overflow: hidden; }
-/* Taller than the viewport so the still can drift on scroll without showing a gap. */
-.threshold-parallax {
-  position: absolute; left: 0; right: 0; top: -8vh; height: 116vh;
+.threshold-parallax { position: absolute; inset: 0; }
+.threshold-parallax picture,
+.hero-still, .hero-gl, .hero-css-layers, .hero-layer {
+  position: absolute; inset: 0; width: 100%; height: 100%;
 }
 .hero-still {
-  width: 100%; height: 100%; object-fit: cover; object-position: 40% center;
-  opacity: .9;
+  object-fit: cover; object-position: 40% center;
+  /* Full opacity: quality lives in the file, the veil still holds the typography. */
 }
 @media (orientation: portrait) {
-  .hero-still { object-position: 36% center; }
+  .hero-still, .hero-layer { object-position: 36% center; }
 }
-.js .threshold-parallax { will-change: transform; }
+.hero-gl {
+  display: block; opacity: 0; transition: opacity .7s ease;
+  pointer-events: none;
+}
+.hero-gl.is-ready { opacity: 1; }
+.hero-still.is-under { opacity: 0; transition: opacity .7s ease; }
+.hero-css-layers { pointer-events: none; overflow: hidden; }
+.hero-layer { object-fit: cover; object-position: 40% center; will-change: transform; }
+.hero-layer.is-figures { z-index: 2; }
 .threshold .veil, .scene .veil {
   position: absolute; inset: 0; pointer-events: none;
   background:
@@ -182,10 +191,10 @@ body.menu-open .menu nav a:nth-child(5) { transition-delay: .2s; }
 .threshold .mark { width: min(250px, 46vw); margin: 0 auto; }
 .threshold .note { margin: 24px auto 20px; max-width: 34ch; font-size: 13.5px; color: var(--royal); letter-spacing: .04em; }
 .ask p.note, .opening p.note { color: var(--royal); }
-.js .threshold .mark { opacity: 0; animation: emerge 3.4s var(--slow) 1.4s forwards; }
-.js .threshold .note, .js .threshold .btn-row { opacity: 0; animation: rise 2s var(--slow) 3.2s forwards; }
-.js .threshold .btn-row { animation-delay: 3.6s; }
-@keyframes emerge { from { opacity: 0; filter: blur(14px); transform: scale(1.04); } to { opacity: 1; filter: blur(0); transform: none; } }
+.js .threshold .mark { opacity: 0; animation: emerge 2.2s var(--slow) .35s forwards; }
+.js .threshold .note, .js .threshold .btn-row { opacity: 0; animation: rise 1.5s var(--slow) 1.4s forwards; }
+.js .threshold .btn-row { animation-delay: 1.7s; }
+@keyframes emerge { from { opacity: 0; filter: blur(8px); transform: scale(1.03); } to { opacity: 1; filter: blur(0); transform: none; } }
 @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 .cue {
   position: absolute; z-index: 2; left: 50%; bottom: 22px; transform: translateX(-50%);
@@ -561,7 +570,9 @@ body.in-cast .hdr.is-solid { background: linear-gradient(to bottom, rgba(6,5,5,.
   .js .threshold .mark, .js .threshold .note, .js .threshold .btn-row, .js .opening-inner > *, .js .opening > img.bg { opacity: 1; filter: none; transform: none; }
   .js .opening > img.bg { opacity: .7; }
   .js [data-reveal] { opacity: 1; transform: none; }
-  .threshold-parallax { top: 0; height: 100%; transform: none; }
+  .threshold-parallax { inset: 0; transform: none; }
+  .hero-gl, .hero-css-layers { display: none !important; }
+  .hero-still, .hero-still.is-under { opacity: 1; }
   .scene img { opacity: .9; transform: none; }
   .js .gazette-over { opacity: 1; transform: none; }
   .js .fund .bar span { transform: none; }

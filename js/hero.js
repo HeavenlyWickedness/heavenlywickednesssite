@@ -1,0 +1,400 @@
+/* Interactive hero: layered WebGL parallax, cursor depth, sky haze. */
+(function () {
+  var root = document.querySelector("[data-hero]");
+  if (!root) return;
+
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduce) return;
+
+  var still = root.querySelector(".hero-still");
+  var parallax = root.querySelector(".threshold-parallax") || root;
+  var widths = (root.getAttribute("data-widths") || "1400,2000,3200").split(",").map(function (n) { return parseInt(n, 10); });
+  var portrait = window.matchMedia && window.matchMedia("(orientation: portrait)").matches;
+
+  function pickUrl(prefix) {
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var need = Math.ceil(Math.max(window.innerWidth, window.innerHeight * 1.46) * dpr * 1.08);
+    var w = widths[widths.length - 1];
+    for (var i = 0; i < widths.length; i++) {
+      if (widths[i] >= need) { w = widths[i]; break; }
+    }
+    return prefix + "-" + w + ".webp";
+  }
+
+  function lerp(a, b, t) { return a + (b - a) * t; }
+  function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+
+  var targetX = 0, targetY = 0, curX = 0, curY = 0;
+  var scrollYpx = 0;
+  var pointerOn = false;
+  var isTouch = ("ontouchstart" in window) || (navigator.maxTouchPoints && navigator.maxTouchPoints > 0);
+  var useGyro = false;
+  var autoT = 0;
+  var running = true;
+  var visible = true;
+
+  function onPointer(e) {
+    pointerOn = true;
+    var r = root.getBoundingClientRect();
+    var cx = e.clientX;
+    var cy = e.clientY;
+    if (e.touches && e.touches[0]) { cx = e.touches[0].clientX; cy = e.touches[0].clientY; }
+    targetX = clamp(((cx - r.left) / Math.max(r.width, 1)) * 2 - 1, -1, 1);
+    targetY = clamp(((cy - r.top) / Math.max(r.height, 1)) * 2 - 1, -1, 1);
+  }
+  window.addEventListener("mousemove", onPointer, { passive: true });
+
+  function onOrient(e) {
+    if (e.gamma == null || e.beta == null) return;
+    useGyro = true;
+    pointerOn = true;
+    targetX = clamp(e.gamma / 22, -1, 1);
+    targetY = clamp((e.beta - 50) / 28, -1, 1);
+  }
+  window.addEventListener("deviceorientation", onOrient);
+
+  function updateScroll() {
+    var y = window.scrollY || 0;
+    var cap = window.innerHeight * 0.1;
+    scrollYpx = clamp(y * 0.28, 0, cap);
+  }
+  window.addEventListener("scroll", updateScroll, { passive: true });
+  updateScroll();
+
+  if (window.IntersectionObserver) {
+    var io = new IntersectionObserver(function (ents) {
+      visible = ents[0] && ents[0].isIntersecting;
+    }, { threshold: 0.01 });
+    io.observe(root);
+  }
+  document.addEventListener("visibilitychange", function () {
+    running = document.visibilityState !== "hidden";
+  });
+
+  // Pixel travel at full cursor throw. Negative means the layer moves toward the cursor.
+  var AMT = {
+    sky:     { x: 94,  y: 58, scale: 1.34, zoom: 1.03,  tilt: 0.10, haze: 0.016, ripple: 0.0075, grain: 0.016 },
+    field:   { x: 42,  y: 28, scale: 1.24, zoom: 1.045, tilt: 0.07, haze: 0.003, ripple: 0.0,    grain: 0.01 },
+    figures: { x: -13, y: -9, scale: 1.16, zoom: 1.055, tilt: 0.03, haze: 0.0,   ripple: 0.0,    grain: 0.008 }
+  };
+
+  function autoAmp() {
+    return portrait ? 0.52 : 0.72;
+  }
+
+  function cssFallback() {
+    root.classList.add("is-css-layers");
+    var wrap = document.createElement("div");
+    wrap.className = "hero-css-layers";
+    wrap.style.perspective = "1400px";
+    var order = ["sky", "field", "figures"];
+    var imgs = order.map(function (key) {
+      var L = AMT[key];
+      var im = document.createElement("img");
+      im.className = "hero-layer is-" + key;
+      im.alt = "";
+      im.decoding = "async";
+      var prefix = root.getAttribute("data-" + (key === "figures" ? "figures" : key));
+      im.src = pickUrl(prefix);
+      wrap.appendChild(im);
+      return { el: im, key: key, L: L };
+    });
+    parallax.appendChild(wrap);
+    var last = 0;
+    function paint(now) {
+      if (!visible) { requestAnimationFrame(paint); return; }
+      var dt = Math.min(0.05, (now - last) / 1000 || 0.016);
+      last = now;
+      autoT += dt;
+      if (!pointerOn || (isTouch && !useGyro)) {
+        var a = autoAmp();
+        targetX = Math.sin(autoT * 0.32) * a;
+        targetY = Math.cos(autoT * 0.2) * a * 0.4;
+      }
+      var ease = 1 - Math.exp(-dt * 4.4);
+      curX = lerp(curX, targetX, ease);
+      curY = lerp(curY, targetY, ease);
+      imgs.forEach(function (item) {
+        var L = item.L;
+        var px = -curX * L.x;
+        var py = -curY * L.y + scrollYpx * (item.key === "sky" ? 1 : item.key === "field" ? 0.7 : 0.4);
+        var rotY = (-curX * L.tilt * 70).toFixed(2);
+        var rotX = (curY * L.tilt * 50).toFixed(2);
+        item.el.style.transform = "translate3d(" + px.toFixed(2) + "px," + py.toFixed(2) + "px,0) rotateX(" + rotX + "deg) rotateY(" + rotY + "deg) scale(" + L.scale + ")";
+      });
+      requestAnimationFrame(paint);
+    }
+    requestAnimationFrame(paint);
+  }
+
+  var canvas = document.createElement("canvas");
+  canvas.className = "hero-gl";
+  canvas.setAttribute("aria-hidden", "true");
+  parallax.appendChild(canvas);
+
+  var glOpts = {
+    alpha: false,
+    antialias: false,
+    premultipliedAlpha: true,
+    depth: false,
+    stencil: false,
+    powerPreference: "high-performance"
+  };
+  var gl = canvas.getContext("webgl", glOpts);
+  if (!gl) { cssFallback(); return; }
+  var isGL2 = false;
+
+  var vert = [
+    "attribute vec2 a_pos;",
+    "varying vec2 v_uv;",
+    "void main(){",
+    "  v_uv = a_pos * 0.5 + 0.5;",
+    "  v_uv.y = 1.0 - v_uv.y;",
+    "  gl_Position = vec4(a_pos, 0.0, 1.0);",
+    "}"
+  ].join("\n");
+
+  var frag = [
+    "precision mediump float;",
+    "varying vec2 v_uv;",
+    "uniform sampler2D u_tex;",
+    "uniform vec2 u_view;",
+    "uniform vec2 u_img;",
+    "uniform vec2 u_pos;",
+    "uniform vec2 u_shift;",
+    "uniform float u_scale;",
+    "uniform float u_time;",
+    "uniform vec2 u_cursor;",
+    "uniform vec2 u_tilt;",
+    "uniform float u_zoom;",
+    "uniform float u_haze;",
+    "uniform float u_ripple;",
+    "uniform float u_grain;",
+    "uniform float u_alphaMul;",
+
+    "float hash(vec2 p){",
+    "  return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);",
+    "}",
+    "float noise(vec2 p){",
+    "  vec2 i = floor(p);",
+    "  vec2 f = fract(p);",
+    "  float a = hash(i);",
+    "  float b = hash(i + vec2(1.0, 0.0));",
+    "  float c = hash(i + vec2(0.0, 1.0));",
+    "  float d = hash(i + vec2(1.0, 1.0));",
+    "  vec2 u = f * f * (3.0 - 2.0 * f);",
+    "  return mix(a, b, u.x) + (c - a) * u.y * (1.0 - u.x) + (d - b) * u.x * u.y;",
+    "}",
+    "float fbm(vec2 p){",
+    "  float v = 0.0;",
+    "  float a = 0.5;",
+    "  for (int i = 0; i < 4; i++) { v += a * noise(p); p *= 2.03; a *= 0.5; }",
+    "  return v;",
+    "}",
+
+    "vec2 coverUv(vec2 screen){",
+    "  vec2 s = u_cursor + (screen - u_cursor) / max(u_zoom, 0.001);",
+    "  vec2 p = s * 2.0 - 1.0;",
+    "  float z = 1.0 - p.x * u_tilt.x - p.y * u_tilt.y;",
+    "  z = max(z, 0.62);",
+    "  p /= z;",
+    "  s = p * 0.5 + 0.5;",
+    "  float viewA = u_view.x / max(u_view.y, 1.0);",
+    "  float imgA = u_img.x / max(u_img.y, 1.0);",
+    "  vec2 size;",
+    "  if (imgA > viewA) { size = vec2(u_view.y * imgA, u_view.y); }",
+    "  else { size = vec2(u_view.x, u_view.x / imgA); }",
+    "  size *= u_scale;",
+    "  vec2 origin = (u_view - size) * u_pos;",
+    "  vec2 xy = s * u_view - u_shift;",
+    "  return (xy - origin) / size;",
+    "}",
+
+    "void main(){",
+    "  vec2 uv = coverUv(v_uv);",
+    "  if (u_haze > 0.0) {",
+    "    float t = u_time;",
+    "    vec2 drift = vec2(t * 0.014, t * 0.005);",
+    "    float n = fbm(uv * vec2(2.2, 1.35) + drift);",
+    "    float m = fbm(uv * vec2(3.6, 2.2) - drift * 0.7 + 3.1);",
+    "    float p = fbm(uv * vec2(6.4, 3.8) + vec2(-t * 0.022, t * 0.016) + 8.0);",
+    "    uv += vec2(n - 0.5, m - 0.5) * u_haze;",
+    "    uv += vec2(p - 0.5, n - 0.5) * u_haze * 0.5;",
+    "  }",
+    "  if (u_ripple > 0.0) {",
+    "    vec2 d = v_uv - u_cursor;",
+    "    float r = length(d);",
+    "    vec2 dir = d / max(r, 0.001);",
+    "    float wave = sin(r * 26.0 - u_time * 2.4) * exp(-r * 3.6);",
+    "    float push = exp(-r * 2.5);",
+    "    uv += dir * (wave * u_ripple + push * u_ripple * 0.6);",
+    "  }",
+    "  vec4 col = texture2D(u_tex, uv);",
+    "  if (u_grain > 0.0) {",
+    "    float g = hash(v_uv * u_view + u_time * 60.0) * 2.0 - 1.0;",
+    "    col.rgb += g * u_grain * col.a;",
+    "  }",
+    "  col *= u_alphaMul;",
+    "  if (col.a < 0.001) discard;",
+    "  gl_FragColor = col;",
+    "}"
+  ].join("\n");
+
+  function compile(type, src) {
+    var s = gl.createShader(type);
+    gl.shaderSource(s, src);
+    gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+      console.warn("hero shader", gl.getShaderInfoLog(s));
+      return null;
+    }
+    return s;
+  }
+  var vs = compile(gl.VERTEX_SHADER, vert);
+  var fs = compile(gl.FRAGMENT_SHADER, frag);
+  if (!vs || !fs) { cssFallback(); return; }
+  var prog = gl.createProgram();
+  gl.attachShader(prog, vs);
+  gl.attachShader(prog, fs);
+  gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+    console.warn("hero program", gl.getProgramInfoLog(prog));
+    cssFallback();
+    return;
+  }
+  gl.useProgram(prog);
+
+  var buf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([
+    -1, -1, 1, -1, -1, 1,
+    -1, 1, 1, -1, 1, 1
+  ]), gl.STATIC_DRAW);
+  var aPos = gl.getAttribLocation(prog, "a_pos");
+  gl.enableVertexAttribArray(aPos);
+  gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
+
+  var U = {};
+  ["u_tex", "u_view", "u_img", "u_pos", "u_shift", "u_scale", "u_time", "u_cursor", "u_tilt", "u_zoom", "u_haze", "u_ripple", "u_grain", "u_alphaMul"].forEach(function (n) {
+    U[n] = gl.getUniformLocation(prog, n);
+  });
+  gl.uniform1i(U.u_tex, 0);
+
+  function loadTex(url) {
+    return new Promise(function (resolve, reject) {
+      var img = new Image();
+      img.crossOrigin = "anonymous";
+      img.decoding = "async";
+      img.onload = function () {
+        var tex = gl.createTexture();
+        gl.bindTexture(gl.TEXTURE_2D, tex);
+        gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, 1);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+        if (isGL2) {
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+          gl.generateMipmap(gl.TEXTURE_2D);
+        } else {
+          gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+        }
+        resolve({ tex: tex, w: img.naturalWidth, h: img.naturalHeight });
+      };
+      img.onerror = function () { reject(new Error("hero texture " + url)); };
+      img.src = url;
+    });
+  }
+
+  var layers = [
+    { key: "sky", url: pickUrl(root.getAttribute("data-sky")), alpha: 1 },
+    { key: "field", url: pickUrl(root.getAttribute("data-field")), alpha: 1 },
+    { key: "figures", url: pickUrl(root.getAttribute("data-figures")), alpha: 1 }
+  ];
+  layers.forEach(function (L) { L.amt = AMT[L.key]; });
+
+  var dprCap = 1;
+  function resize() {
+    var r = root.getBoundingClientRect();
+    dprCap = Math.min(window.devicePixelRatio || 1, 2);
+    var w = Math.max(1, Math.round(r.width * dprCap));
+    var h = Math.max(1, Math.round(r.height * dprCap));
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width = w;
+      canvas.height = h;
+    }
+    canvas.style.width = r.width + "px";
+    canvas.style.height = r.height + "px";
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    portrait = window.matchMedia && window.matchMedia("(orientation: portrait)").matches;
+  }
+  resize();
+  window.addEventListener("resize", resize);
+
+  Promise.all(layers.map(function (L) { return loadTex(L.url).then(function (t) { L.tex = t.tex; L.iw = t.w; L.ih = t.h; }); }))
+    .then(function () {
+      canvas.classList.add("is-ready");
+      if (still) still.classList.add("is-under");
+      start();
+    })
+    .catch(function (err) {
+      console.warn(err);
+      canvas.remove();
+      cssFallback();
+    });
+
+  function start() {
+    var last = performance.now();
+    function frame(now) {
+      requestAnimationFrame(frame);
+      if (!running || !visible) return;
+      var dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      autoT += dt;
+      if (!pointerOn || (isTouch && !useGyro)) {
+        var a = autoAmp();
+        targetX = Math.sin(autoT * 0.32) * a;
+        targetY = Math.cos(autoT * 0.2) * a * 0.4;
+      }
+      var ease = 1 - Math.exp(-dt * 4.4);
+      curX = lerp(curX, targetX, ease);
+      curY = lerp(curY, targetY, ease);
+
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.clearColor(0.04, 0.01, 0.01, 1);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+
+      var viewW = canvas.width / dprCap;
+      var viewH = canvas.height / dprCap;
+      var posX = portrait ? 0.36 : 0.40;
+      var cursorUv = [curX * 0.5 + 0.5, curY * 0.5 + 0.5];
+      var t = now * 0.001;
+
+      for (var i = 0; i < layers.length; i++) {
+        var L = layers[i];
+        var A = L.amt;
+        var sx = -curX * A.x;
+        var sy = -curY * A.y + scrollYpx * (L.key === "sky" ? 1 : L.key === "field" ? 0.7 : 0.4);
+        gl.activeTexture(gl.TEXTURE0);
+        gl.bindTexture(gl.TEXTURE_2D, L.tex);
+        gl.uniform2f(U.u_view, viewW, viewH);
+        gl.uniform2f(U.u_img, L.iw, L.ih);
+        gl.uniform2f(U.u_pos, posX, 0.5);
+        gl.uniform2f(U.u_shift, sx, sy);
+        gl.uniform1f(U.u_scale, A.scale);
+        gl.uniform1f(U.u_time, t);
+        gl.uniform2f(U.u_cursor, cursorUv[0], cursorUv[1]);
+        gl.uniform2f(U.u_tilt, curX * A.tilt, curY * A.tilt);
+        gl.uniform1f(U.u_zoom, A.zoom);
+        gl.uniform1f(U.u_haze, A.haze);
+        gl.uniform1f(U.u_ripple, A.ripple);
+        gl.uniform1f(U.u_grain, A.grain);
+        gl.uniform1f(U.u_alphaMul, L.alpha);
+        gl.drawArrays(gl.TRIANGLES, 0, 6);
+      }
+    }
+    requestAnimationFrame(frame);
+  }
+})();
