@@ -34,24 +34,22 @@
     });
   }
 
-  // Threshold: slow dissolve between stills. Later stills load only after the page is up.
-  var slides = [].slice.call(document.querySelectorAll(".slide"));
-  if (slides.length) {
-    requestAnimationFrame(function () { slides[0].classList.add("is-on"); });
-    if (!reduce && slides.length > 1) {
-      window.addEventListener("load", function () {
-        slides.forEach(function (s) {
-          if (s.dataset.srcset) { s.srcset = s.dataset.srcset; s.removeAttribute("data-srcset"); }
-        });
-        var i = 0;
-        setInterval(function () {
-          if (document.hidden) return;
-          slides[i].classList.remove("is-on");
-          i = (i + 1) % slides.length;
-          slides[i].classList.add("is-on");
-        }, 9000);
-      });
+  // Hero: the still drifts slower than the page as you leave the threshold.
+  var parallax = document.querySelector(".threshold-parallax");
+  if (parallax && !reduce) {
+    var ticking = false;
+    function paintHero() {
+      ticking = false;
+      var y = window.scrollY;
+      var cap = window.innerHeight * 0.08;
+      var t = y * 0.22;
+      if (t > cap) t = cap;
+      if (t < 0) t = 0;
+      parallax.style.transform = "translate3d(0," + t.toFixed(1) + "px,0)";
     }
+    function onHeroScroll() { if (!ticking) { ticking = true; requestAnimationFrame(paintHero); } }
+    window.addEventListener("scroll", onHeroScroll, { passive: true });
+    paintHero();
   }
 
   // Slow reveals on scroll.

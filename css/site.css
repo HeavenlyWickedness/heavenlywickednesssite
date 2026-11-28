@@ -152,15 +152,19 @@ body.menu-open .menu nav a:nth-child(5) { transition-delay: .2s; }
   overflow: hidden; background: #000;
   display: grid; place-items: end center;
 }
-.slides { position: absolute; inset: 0; }
-.slide {
-  position: absolute; inset: 0; width: 100%; height: 100%;
-  object-fit: cover; object-position: center;
-  opacity: 0; transform: scale(1.08);
-  transition: opacity 3.2s ease, transform 14s linear;
+.threshold-bg { position: absolute; inset: 0; overflow: hidden; }
+/* Taller than the viewport so the still can drift on scroll without showing a gap. */
+.threshold-parallax {
+  position: absolute; left: 0; right: 0; top: -8vh; height: 116vh;
 }
-.slide.is-on { opacity: .9; transform: scale(1); }
-.slide[data-pos="left"] { object-position: 30% center; }
+.hero-still {
+  width: 100%; height: 100%; object-fit: cover; object-position: 40% center;
+  opacity: .9;
+}
+@media (orientation: portrait) {
+  .hero-still { object-position: 36% center; }
+}
+.js .threshold-parallax { will-change: transform; }
 .threshold .veil, .scene .veil {
   position: absolute; inset: 0; pointer-events: none;
   background:
@@ -557,7 +561,7 @@ body.in-cast .hdr.is-solid { background: linear-gradient(to bottom, rgba(6,5,5,.
   .js .threshold .mark, .js .threshold .note, .js .threshold .btn-row, .js .opening-inner > *, .js .opening > img.bg { opacity: 1; filter: none; transform: none; }
   .js .opening > img.bg { opacity: .7; }
   .js [data-reveal] { opacity: 1; transform: none; }
-  .slide { transform: none; }
+  .threshold-parallax { top: 0; height: 100%; transform: none; }
   .scene img { opacity: .9; transform: none; }
   .js .gazette-over { opacity: 1; transform: none; }
   .js .fund .bar span { transform: none; }
