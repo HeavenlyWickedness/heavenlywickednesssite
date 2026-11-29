@@ -272,7 +272,7 @@ body.menu-open .menu nav a:nth-child(5) { transition-delay: .2s; }
 .passage { padding: clamp(48px, 9vh, 100px) 0; }
 .passage.center { padding-bottom: 0; }
 .passage.center .lede { margin-bottom: 0; }
-.passage.synopsis { padding-top: clamp(28.8px, 5.4vh, 60px); }
+.passage.synopsis { padding-top: clamp(80px, 12vh, 110px); padding-bottom: clamp(32px, 5vh, 50px); }
 .quote {
   font-family: var(--display); font-weight: 400;
   font-size: clamp(26px, 4.4vw, 50px); line-height: 1.28; letter-spacing: .01em;
@@ -287,7 +287,7 @@ body.menu-open .menu nav a:nth-child(5) { transition-delay: .2s; }
 .prose p { color: #d4cfc9; }
 .label { width: min(220px, 52vw); margin: 0 auto 28px; opacity: .92; }
 .label.sm { width: min(170px, 44vw); }
-.label.wide { width: min(312px, 52.8vw); margin: 0 auto 16.8px; }
+.label.wide { width: min(312px, 52.8vw); margin: 0 auto clamp(24px, 4.5vh, 48px); }
 .label.invert { filter: invert(1); }
 
 /* Gazette: the quote sits over the tunnel clip, the full article folds open beneath it. */
@@ -332,6 +332,7 @@ body.menu-open .menu nav a:nth-child(5) { transition-delay: .2s; }
    Base layout (no JS, reduced motion) stacks the frames. With JS the section pins and
    each actor wipes in over the last, then bleeds from black and white into colour. */
 .cast { position: relative; padding: clamp(48px, 9vh, 100px) 0 clamp(40px, 7vh, 80px); }
+section.cast { padding-top: clamp(32px, 5vh, 50px); }
 .cast-intro { text-align: center; }
 .cast-intro .label { margin-bottom: clamp(24px, 4.5vh, 48px); }
 .cast-frames { list-style: none; margin: 0; padding: 0; }
