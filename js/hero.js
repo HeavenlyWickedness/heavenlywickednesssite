@@ -3,10 +3,25 @@
   var root = document.querySelector("[data-hero]");
   if (!root) return;
 
-  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (reduce) return;
-
   var still = root.querySelector(".hero-still");
+  function revealStill() {
+    if (still) still.classList.add("is-shown");
+  }
+  if (still) {
+    if (still.complete && still.naturalWidth) {
+      requestAnimationFrame(function () { requestAnimationFrame(revealStill); });
+    } else {
+      still.addEventListener("load", function () {
+        requestAnimationFrame(function () { requestAnimationFrame(revealStill); });
+      });
+    }
+  }
+
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduce) {
+    revealStill();
+    return;
+  }
   var parallax = root.querySelector(".threshold-parallax") || root;
   var widths = (root.getAttribute("data-widths") || "1400,2000,3200").split(",").map(function (n) { return parseInt(n, 10); });
   var portrait = window.matchMedia && window.matchMedia("(orientation: portrait)").matches;
@@ -169,6 +184,8 @@
     var wrap = document.createElement("div");
     wrap.className = "hero-css-layers";
     wrap.style.perspective = "1400px";
+    wrap.style.opacity = "0";
+    wrap.style.transition = "opacity .7s ease";
     var order = layerKeys;
     var imgs = order.map(function (key) {
       var L = AMT[key];
@@ -177,11 +194,30 @@
       im.alt = "";
       im.decoding = "async";
       var prefix = root.getAttribute("data-" + key);
-      im.src = pickUrl(prefix);
       wrap.appendChild(im);
       return { el: im, key: key, L: L };
     });
     parallax.appendChild(wrap);
+    var left = imgs.length;
+    function layerReady() {
+      left -= 1;
+      if (left > 0) return;
+      wrap.style.opacity = "1";
+      if (still) still.classList.add("is-under");
+    }
+    imgs.forEach(function (item) {
+      var im = item.el;
+      var once = false;
+      function done() {
+        if (once) return;
+        once = true;
+        layerReady();
+      }
+      im.onload = done;
+      im.onerror = done;
+      im.src = pickUrl(root.getAttribute("data-" + item.key));
+      if (im.complete && im.naturalWidth) done();
+    });
     var last = 0;
     function paint(now) {
       if (!visible) { requestAnimationFrame(paint); return; }

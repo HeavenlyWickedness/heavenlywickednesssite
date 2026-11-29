@@ -194,8 +194,10 @@ body.menu-open .menu nav a:nth-child(5) { transition-delay: .2s; }
 }
 .hero-still {
   object-fit: cover; object-position: 40% center;
-  /* Full opacity: quality lives in the file, the veil still holds the typography. */
 }
+.js .hero-still { opacity: 0; }
+.js .hero-still.is-shown { opacity: 1; transition: opacity .85s ease; }
+.js .hero-still.is-under { opacity: 0; transition: opacity .7s ease; }
 @media (orientation: portrait) {
   .hero-still, .hero-layer { object-position: 36% center; }
 }
@@ -204,7 +206,6 @@ body.menu-open .menu nav a:nth-child(5) { transition-delay: .2s; }
   pointer-events: none;
 }
 .hero-gl.is-ready { opacity: 1; }
-.hero-still.is-under { opacity: 0; transition: opacity .7s ease; }
 .hero-css-layers { pointer-events: none; overflow: hidden; }
 .hero-layer { object-fit: cover; object-position: 40% center; will-change: transform; }
 .hero-layer.is-figures, .hero-layer.is-figure { z-index: 2; }
@@ -249,9 +250,109 @@ body.menu-open .menu nav a:nth-child(5) { transition-delay: .2s; }
 .scene.short { height: 56vh; height: 56svh; }
 .scene .veil { background: linear-gradient(to bottom, var(--ink), rgba(6,5,5,0) 22%, rgba(6,5,5,0) 78%, var(--ink)); }
 
+/* Story still: original frame only. Long feathered masks dissolve every edge into black,
+   so there is no built headroom, no seam, and no lit rectangle. The top falloff finishes
+   before the hair; the bottom and sides have a longer fade. */
+.scene.short.story-still {
+  height: auto;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  padding: 7vh 0 9vh;
+}
+.scene.short.story-still .story-still-frame {
+  position: relative;
+  width: 100%;
+  height: 50vh;
+  height: 50svh;
+  min-height: 300px;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(0,0,0,.4) 2.5%,
+    rgba(0,0,0,.82) 5.5%,
+    #000 9%,
+    #000 72%,
+    rgba(0,0,0,.82) 84%,
+    rgba(0,0,0,.4) 92%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(0,0,0,.4) 2.5%,
+    rgba(0,0,0,.82) 5.5%,
+    #000 9%,
+    #000 72%,
+    rgba(0,0,0,.82) 84%,
+    rgba(0,0,0,.4) 92%,
+    transparent 100%
+  );
+}
+.scene.short.story-still img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 60% 8%;
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    rgba(0,0,0,.45) 4%,
+    #000 10%,
+    #000 90%,
+    rgba(0,0,0,.45) 96%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    rgba(0,0,0,.45) 4%,
+    #000 10%,
+    #000 90%,
+    rgba(0,0,0,.45) 96%,
+    transparent 100%
+  );
+}
+.scene.short.story-still .veil {
+  background: linear-gradient(
+    to bottom,
+    var(--ink) 0%,
+    rgba(6,5,5,.55) 8%,
+    rgba(6,5,5,.18) 16%,
+    rgba(6,5,5,0) 24%,
+    rgba(6,5,5,0) 76%,
+    rgba(6,5,5,.18) 84%,
+    rgba(6,5,5,.55) 92%,
+    var(--ink) 100%
+  );
+}
+@media (min-width: 800px) {
+  .scene.short.story-still img {
+    -webkit-mask-image: linear-gradient(
+      to right,
+      transparent 0%,
+      rgba(0,0,0,.5) 2%,
+      #000 6%,
+      #000 94%,
+      rgba(0,0,0,.5) 98%,
+      transparent 100%
+    );
+    mask-image: linear-gradient(
+      to right,
+      transparent 0%,
+      rgba(0,0,0,.5) 2%,
+      #000 6%,
+      #000 94%,
+      rgba(0,0,0,.5) 98%,
+      transparent 100%
+    );
+  }
+}
+
 /* Passages */
-.passage { padding: clamp(96px, 18vh, 200px) 0; }
-.passage.tight { padding: clamp(64px, 12vh, 120px) 0; }
+.passage { padding: clamp(48px, 9vh, 100px) 0; }
+.passage.tight { padding: clamp(32px, 6vh, 60px) 0; }
 .quote {
   font-family: var(--display); font-weight: 400;
   font-size: clamp(26px, 4.4vw, 50px); line-height: 1.28; letter-spacing: .01em;
@@ -260,16 +361,16 @@ body.menu-open .menu nav a:nth-child(5) { transition-delay: .2s; }
 .source, .kicker {
   font-family: var(--display); font-size: 11px; letter-spacing: .3em; text-transform: uppercase; color: var(--dust); margin: 0 0 1.4em;
 }
-.meta { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 26px; margin: 0 0 40px; padding: 0; list-style: none;
+.meta { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 26px; margin: 0 0 20px; padding: 0; list-style: none;
   font-family: var(--display); font-size: 11px; letter-spacing: .28em; text-transform: uppercase; color: var(--mist); }
 .lede { font-size: clamp(19px, 2.2vw, 24px); line-height: 1.6; color: var(--bone); text-wrap: pretty; }
 .prose p { color: #d4cfc9; }
-.label { width: min(220px, 52vw); margin: 0 auto 56px; opacity: .92; }
+.label { width: min(220px, 52vw); margin: 0 auto 28px; opacity: .92; }
 .label.sm { width: min(170px, 44vw); }
 .label.invert { filter: invert(1); }
 
 /* Gazette: the quote sits over the tunnel clip, the full article folds open beneath it. */
-.gazette-scene { height: 86vh; height: 86svh; min-height: 520px; display: grid; place-items: center; }
+.gazette-scene { height: 70vh; height: 70svh; min-height: 440px; display: grid; place-items: end center; }
 .gazette-scene > img, .gazette-scene > video { position: absolute; inset: 0; }
 .gazette-scene .veil {
   background:
@@ -277,10 +378,10 @@ body.menu-open .menu nav a:nth-child(5) { transition-delay: .2s; }
     linear-gradient(to bottom, var(--ink), rgba(6,5,5,0) 22%, rgba(6,5,5,0) 70%, var(--ink));
   z-index: 1;
 }
-.gazette-over { position: relative; z-index: 2; text-align: center; padding: 0 22px; max-width: 980px; }
+.gazette-over { position: relative; z-index: 2; text-align: center; padding: 0 22px clamp(56px, 11vh, 96px); max-width: 980px; }
 .gazette-quote { margin: 0; }
 .gazette-quote .quote { text-shadow: 0 2px 30px rgba(0,0,0,.6); margin-bottom: .8em; }
-.gazette-quote .source { color: var(--mist); margin-bottom: 34px; }
+.gazette-quote .source { color: var(--mist); margin-bottom: 20px; }
 .gazette-toggle {
   display: inline-flex; align-items: center; gap: 14px; min-height: 44px; padding: 10px 4px;
   background: none; border: 0; border-bottom: 1px solid rgba(236,233,228,.45); cursor: pointer; color: var(--bone);
@@ -297,7 +398,7 @@ body.menu-open .menu nav a:nth-child(5) { transition-delay: .2s; }
 /* Expands smoothly; without JS the article simply shows. */
 .gazette-full { display: grid; grid-template-rows: 1fr; transition: grid-template-rows .9s var(--slow); }
 .gazette-inner { overflow: hidden; min-height: 0; }
-.gazette-full .prose { padding: 8px 0 clamp(56px, 10vh, 100px); font-size: 16px; transition: opacity .7s ease .15s; }
+.gazette-full .prose { padding: 8px 0 clamp(28px, 5vh, 50px); font-size: 16px; transition: opacity .7s ease .15s; }
 .js .gazette-full:not(.is-open) { grid-template-rows: 0fr; }
 .js .gazette-full:not(.is-open) .prose { opacity: 0; transition-delay: 0s; }
 
@@ -309,9 +410,9 @@ body.menu-open .menu nav a:nth-child(5) { transition-delay: .2s; }
 /* Cast: one full viewport frame per actor.
    Base layout (no JS, reduced motion) stacks the frames. With JS the section pins and
    each actor wipes in over the last, then bleeds from black and white into colour. */
-.cast { position: relative; padding: clamp(96px, 18vh, 200px) 0 clamp(80px, 14vh, 160px); }
+.cast { position: relative; padding: clamp(48px, 9vh, 100px) 0 clamp(40px, 7vh, 80px); }
 .cast-intro { text-align: center; }
-.cast-intro .label { margin-bottom: clamp(48px, 9vh, 96px); }
+.cast-intro .label { margin-bottom: clamp(24px, 4.5vh, 48px); }
 .cast-frames { list-style: none; margin: 0; padding: 0; }
 .cast-frame {
   position: relative; height: 100vh; height: 100svh; min-height: 520px;
@@ -424,7 +525,7 @@ body.in-cast .hdr.is-solid { background: linear-gradient(to bottom, rgba(6,5,5,.
 .scene.scene-video.is-in img.scene-poster { transform: scale(1); }
 
 /* Crew as end credits */
-.credits { margin: 0; display: grid; gap: 34px; text-align: center; }
+.credits { margin: 0; display: grid; gap: 20px; text-align: center; }
 .credits dt { font-size: 10px; letter-spacing: .32em; text-transform: uppercase; color: var(--dust); margin: 0 0 8px; }
 .credits dd { margin: 0 auto; max-width: 34ch; font-family: var(--display); font-size: 14px; letter-spacing: .14em; text-transform: uppercase; line-height: 1.9; }
 
@@ -792,7 +893,7 @@ body.in-cast .hdr.is-solid { background: linear-gradient(to bottom, rgba(6,5,5,.
   .js [data-reveal] { opacity: 1; transform: none; }
   .threshold-parallax { inset: 0; transform: none; }
   .hero-gl, .hero-css-layers { display: none !important; }
-  .hero-still, .hero-still.is-under { opacity: 1; }
+  .js .hero-still, .js .hero-still.is-shown, .js .hero-still.is-under { opacity: 1; transition: none; }
   .js .opening.abduct-hero .opening-inner > *,
   .js .abduct-copy,
   .js .abduct-copy-main { opacity: 1; filter: none; transform: none; }

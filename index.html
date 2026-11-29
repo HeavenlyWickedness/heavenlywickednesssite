@@ -16,8 +16,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/css/site.css?v=cf128c9d">
-  <script src="/js/hero.js?v=cf128c9d" defer></script>
+  <link rel="stylesheet" href="/css/site.css?v=f6051c19">
+  <link rel="preload" as="image" type="image/avif" href="/assets/img/hero-couple-1400.avif" imagesrcset="/assets/img/hero-couple-800.avif 800w, /assets/img/hero-couple-1400.avif 1400w, /assets/img/hero-couple-2000.avif 2000w, /assets/img/hero-couple-3200.avif 3200w, /assets/img/hero-couple-4608.avif 4608w" imagesizes="100vw" fetchpriority="high">
+  <style>html,body{background:#060505}.threshold{background:#000;overflow:hidden}.js .hero-still{opacity:0}</style>
+  <script src="/js/hero.js?v=f6051c19" defer></script>
 </head>
 <body>
 <a class="skip" href="#page">Skip to Content</a>
@@ -48,7 +50,7 @@
     <div class="threshold-parallax">
       <picture>
   <source type="image/avif" srcset="/assets/img/hero-couple-800.avif 800w, /assets/img/hero-couple-1400.avif 1400w, /assets/img/hero-couple-2000.avif 2000w, /assets/img/hero-couple-3200.avif 3200w, /assets/img/hero-couple-4608.avif 4608w" sizes="100vw">
-  <img class="hero-still" src="/assets/img/hero-couple-800.webp" srcset="/assets/img/hero-couple-800.webp 800w, /assets/img/hero-couple-1400.webp 1400w, /assets/img/hero-couple-2000.webp 2000w, /assets/img/hero-couple-3200.webp 3200w, /assets/img/hero-couple-4608.webp 4608w" sizes="100vw" alt="" width="4608" height="3164" fetchpriority="high" decoding="async">
+  <img class="hero-still" src="/assets/img/hero-couple-800.webp" srcset="/assets/img/hero-couple-800.webp 800w, /assets/img/hero-couple-1400.webp 1400w, /assets/img/hero-couple-2000.webp 2000w, /assets/img/hero-couple-3200.webp 3200w, /assets/img/hero-couple-4608.webp 4608w" sizes="100vw" alt="" width="4608" height="3164" fetchpriority="high" decoding="sync" onload="this.classList.add('is-shown')">
 </picture>
     </div>
   </div>
@@ -118,8 +120,10 @@
   </div>
 </section>
 
-<div class="scene short" aria-hidden="true">
-  <img src="/assets/img/cornred-800.webp" srcset="/assets/img/cornred-800.webp 800w, /assets/img/cornred-1400.webp 1400w, /assets/img/cornred-2000.webp 2000w" sizes="100vw" alt="" width="2000" height="814" loading="lazy" decoding="async">
+<div class="scene short story-still" aria-hidden="true">
+  <div class="story-still-frame">
+    <img src="/assets/img/cornred-800.webp" srcset="/assets/img/cornred-800.webp 800w, /assets/img/cornred-1400.webp 1400w, /assets/img/cornred-2000.webp 2000w" sizes="100vw" alt="" width="2000" height="814" loading="lazy" decoding="async">
+  </div>
   <div class="veil"></div>
 </div>
 
@@ -290,6 +294,6 @@
     <p class="copy">© 2026 Heavenly Wickedness LLC. All rights reserved.</p>
   </div>
 </footer>
-<script src="/js/site.js?v=cf128c9d" defer></script>
+<script src="/js/site.js?v=f6051c19" defer></script>
 </body>
 </html>
