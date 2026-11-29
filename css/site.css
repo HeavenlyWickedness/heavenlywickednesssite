@@ -173,7 +173,7 @@ body.menu-open .menu nav a:nth-child(5) { transition-delay: .2s; }
 .hero-still.is-under { opacity: 0; transition: opacity .7s ease; }
 .hero-css-layers { pointer-events: none; overflow: hidden; }
 .hero-layer { object-fit: cover; object-position: 40% center; will-change: transform; }
-.hero-layer.is-figures { z-index: 2; }
+.hero-layer.is-figures, .hero-layer.is-figure { z-index: 2; }
 .threshold .veil, .scene .veil {
   position: absolute; inset: 0; pointer-events: none;
   background:
@@ -426,6 +426,143 @@ body.in-cast .hdr.is-solid { background: linear-gradient(to bottom, rgba(6,5,5,.
 .opening .ufo { width: min(300px, 64vw); margin: 0 auto 26px; animation: hover 7s ease-in-out infinite; }
 @keyframes hover { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
 
+/* Abduct Me hero: scoped so other .opening pages stay as they are. */
+.opening.abduct-hero {
+  min-height: 100vh;
+  min-height: 100svh;
+  place-items: end center;
+}
+.opening.abduct-hero .abduct-stage,
+.opening.abduct-hero .threshold-parallax {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+.opening.abduct-hero .hero-still,
+.opening.abduct-hero .hero-layer {
+  object-position: 50% 48%;
+}
+@media (orientation: portrait) {
+  .opening.abduct-hero .hero-still,
+  .opening.abduct-hero .hero-layer { object-position: 50% 48%; }
+}
+.opening.abduct-hero .veil {
+  z-index: 1;
+  background:
+    radial-gradient(68% 58% at 50% 40%, rgba(0,0,0,0) 0%, rgba(0,0,0,.08) 52%, rgba(0,0,0,.38) 100%),
+    linear-gradient(to bottom, rgba(6,5,5,.28), rgba(6,5,5,0) 26%, rgba(6,5,5,0) 52%, rgba(6,5,5,.42));
+  pointer-events: none;
+}
+.opening.abduct-hero .opening-inner {
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  padding: 28px 16px clamp(28px, 7vh, 72px);
+}
+.abduct-glass {
+  position: relative;
+  isolation: isolate;
+  width: min(36rem, calc(100% - 8px));
+  padding: 26px 34px 28px;
+  border-radius: 22px;
+  color: var(--bone);
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.025) 50%, rgba(255,255,255,.04));
+  backdrop-filter: blur(14px) saturate(1.35);
+  -webkit-backdrop-filter: blur(14px) saturate(1.35);
+  box-shadow:
+    0 12px 32px rgba(0,0,0,.22),
+    0 0 0 1px rgba(255,228,210,.22),
+    inset 0 1px 0 rgba(255,255,255,.45),
+    inset 0 -1px 0 rgba(255,255,255,.08);
+  overflow: hidden;
+}
+.abduct-glass::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(155deg, rgba(255,236,220,.75), rgba(255,255,255,.28) 42%, rgba(255,180,160,.32) 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+.abduct-glass-sheen {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(420px 180px at var(--sheen-x, 50%) var(--sheen-y, -10%), rgba(255,255,255,.16), transparent 58%);
+  mix-blend-mode: screen;
+  opacity: .5;
+  transition: background-position .35s ease-out;
+}
+@supports not ((backdrop-filter: blur(2px)) or (-webkit-backdrop-filter: blur(2px))) {
+  .abduct-glass {
+    background: linear-gradient(180deg, rgba(22,12,12,.9), rgba(10,6,6,.92));
+  }
+}
+.opening.abduct-hero .abduct-glass {
+  padding: 14px 32px 16px;
+}
+.opening.abduct-hero .ufo {
+  position: relative;
+  width: min(55px, 13vw);
+  margin: 0 auto 6px;
+  filter: drop-shadow(0 3px 8px rgba(0,0,0,.65));
+}
+.opening.abduct-hero h2 {
+  position: relative;
+  margin: 0 auto;
+  max-width: 22ch;
+  font-size: clamp(20px, 3vw, 30px);
+  letter-spacing: .07em;
+  line-height: 1.28;
+  font-weight: 500;
+  text-shadow: 0 1px 2px rgba(0,0,0,.75), 0 2px 18px rgba(0,0,0,.6);
+}
+.abduct-give {
+  position: relative;
+  padding: 28px 0 64px;
+  margin-top: -8px;
+}
+.abduct-give .read {
+  display: flex;
+  justify-content: center;
+}
+.abduct-glass-form {
+  width: min(38rem, calc(100% - 8px));
+  padding: 32px 34px 30px;
+  text-align: center;
+}
+.abduct-glass-form p {
+  position: relative;
+  margin: 0 auto;
+  max-width: 38ch;
+  color: var(--bone);
+  font-size: clamp(16px, 1.85vw, 19px);
+  line-height: 1.55;
+  letter-spacing: .01em;
+  text-shadow: 0 1px 2px rgba(0,0,0,.7), 0 2px 14px rgba(0,0,0,.45);
+}
+.abduct-glass-form .form {
+  position: relative;
+  margin-top: 26px;
+}
+@media (max-width: 600px) {
+  .abduct-glass,
+  .abduct-glass-form {
+    width: calc(100% - 4px);
+    padding: 22px 20px 22px;
+    border-radius: 18px;
+  }
+  .opening.abduct-hero .abduct-glass { padding: 12px 18px 14px; }
+  .opening.abduct-hero .ufo { width: min(45px, 14.5vw); margin-bottom: 5px; }
+  .opening.abduct-hero h2 { font-size: clamp(18px, 5.6vw, 24px); letter-spacing: .06em; }
+}
+
+
 /* Store */
 .store-grid { display: grid; gap: 56px 24px; padding: 72px 0 40px; }
 @media (min-width: 720px) { .store-grid { grid-template-columns: repeat(2, 1fr); } }
@@ -573,6 +710,8 @@ body.in-cast .hdr.is-solid { background: linear-gradient(to bottom, rgba(6,5,5,.
   .threshold-parallax { inset: 0; transform: none; }
   .hero-gl, .hero-css-layers { display: none !important; }
   .hero-still, .hero-still.is-under { opacity: 1; }
+  .abduct-glass-sheen { display: none; }
+  .js .abduct-glass { opacity: 1; filter: none; transform: none; }
   .scene img { opacity: .9; transform: none; }
   .js .gazette-over { opacity: 1; transform: none; }
   .js .fund .bar span { transform: none; }

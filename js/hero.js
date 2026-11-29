@@ -71,12 +71,53 @@
     running = document.visibilityState !== "hidden";
   });
 
+
+  var glass = document.querySelector(".abduct-glass");
+  if (glass && !isTouch) {
+    window.addEventListener("mousemove", function (e) {
+      var r = glass.getBoundingClientRect();
+      var x = ((e.clientX - r.left) / Math.max(r.width, 1)) * 100;
+      var y = ((e.clientY - r.top) / Math.max(r.height, 1)) * 100;
+      glass.style.setProperty("--sheen-x", x.toFixed(2) + "%");
+      glass.style.setProperty("--sheen-y", y.toFixed(2) + "%");
+    }, { passive: true });
+  }
+
   // Pixel travel at full cursor throw. Negative means the layer moves toward the cursor.
-  var AMT = {
-    sky:     { x: 94,  y: 58, scale: 1.34, zoom: 1.03,  tilt: 0.10, haze: 0.016, ripple: 0.0075, grain: 0.016 },
-    field:   { x: 42,  y: 28, scale: 1.24, zoom: 1.045, tilt: 0.07, haze: 0.003, ripple: 0.0,    grain: 0.01 },
-    figures: { x: -13, y: -9, scale: 1.16, zoom: 1.055, tilt: 0.03, haze: 0.0,   ripple: 0.0,    grain: 0.008 }
+  // data-preset="home" is the default so the homepage markup can stay as it is.
+  var PRESETS = {
+    home: {
+      keys: ["sky", "field", "figures"],
+      pos: { portrait: 0.36, landscape: 0.40 },
+      scroll: { sky: 1, field: 0.7, figures: 0.4 },
+      amt: {
+        sky:     { x: 94,  y: 58, scale: 1.34, zoom: 1.03,  tilt: 0.10, haze: 0.016, ripple: 0.0075, grain: 0.016 },
+        field:   { x: 42,  y: 28, scale: 1.24, zoom: 1.045, tilt: 0.07, haze: 0.003, ripple: 0.0,    grain: 0.01 },
+        figures: { x: -13, y: -9, scale: 1.16, zoom: 1.055, tilt: 0.03, haze: 0.0,   ripple: 0.0,    grain: 0.008 }
+      }
+    },
+    tunnel: {
+      keys: ["glow", "corridor", "figure"],
+      pos: { portrait: 0.50, landscape: 0.50 },
+      scroll: { glow: 1, corridor: 0.65, figure: 0.35 },
+      amt: {
+        glow:     { x: 96,  y: 52, scale: 1.36, zoom: 1.06,  tilt: 0.11, haze: 0.018, ripple: 0.008, grain: 0.016 },
+        corridor: { x: 44,  y: 26, scale: 1.24, zoom: 1.05,  tilt: 0.07, haze: 0.003, ripple: 0.0,   grain: 0.01 },
+        figure:   { x: -14, y: -8, scale: 1.16, zoom: 1.07,  tilt: 0.03, haze: 0.0,   ripple: 0.0,   grain: 0.008 }
+      }
+    }
   };
+  var cfg = PRESETS[root.getAttribute("data-preset") || "home"] || PRESETS.home;
+  var AMT = cfg.amt;
+  var layerKeys = cfg.keys;
+  var posAttr = root.getAttribute("data-pos");
+  function layerPosX() {
+    if (posAttr != null && posAttr !== "") return parseFloat(posAttr);
+    return portrait ? cfg.pos.portrait : cfg.pos.landscape;
+  }
+  function scrollAmt(key) {
+    return cfg.scroll[key] != null ? cfg.scroll[key] : 0.4;
+  }
 
   function autoAmp() {
     return portrait ? 0.52 : 0.72;
@@ -87,14 +128,14 @@
     var wrap = document.createElement("div");
     wrap.className = "hero-css-layers";
     wrap.style.perspective = "1400px";
-    var order = ["sky", "field", "figures"];
+    var order = layerKeys;
     var imgs = order.map(function (key) {
       var L = AMT[key];
       var im = document.createElement("img");
       im.className = "hero-layer is-" + key;
       im.alt = "";
       im.decoding = "async";
-      var prefix = root.getAttribute("data-" + (key === "figures" ? "figures" : key));
+      var prefix = root.getAttribute("data-" + key);
       im.src = pickUrl(prefix);
       wrap.appendChild(im);
       return { el: im, key: key, L: L };
@@ -117,7 +158,7 @@
       imgs.forEach(function (item) {
         var L = item.L;
         var px = -curX * L.x;
-        var py = -curY * L.y + scrollYpx * (item.key === "sky" ? 1 : item.key === "field" ? 0.7 : 0.4);
+        var py = -curY * L.y + scrollYpx * scrollAmt(item.key);
         var rotY = (-curX * L.tilt * 70).toFixed(2);
         var rotX = (curY * L.tilt * 50).toFixed(2);
         item.el.style.transform = "translate3d(" + px.toFixed(2) + "px," + py.toFixed(2) + "px,0) rotateX(" + rotX + "deg) rotateY(" + rotY + "deg) scale(" + L.scale + ")";
@@ -306,11 +347,9 @@
     });
   }
 
-  var layers = [
-    { key: "sky", url: pickUrl(root.getAttribute("data-sky")), alpha: 1 },
-    { key: "field", url: pickUrl(root.getAttribute("data-field")), alpha: 1 },
-    { key: "figures", url: pickUrl(root.getAttribute("data-figures")), alpha: 1 }
-  ];
+  var layers = layerKeys.map(function (key) {
+    return { key: key, url: pickUrl(root.getAttribute("data-" + key)), alpha: 1 };
+  });
   layers.forEach(function (L) { L.amt = AMT[L.key]; });
 
   var dprCap = 1;
@@ -368,7 +407,7 @@
 
       var viewW = canvas.width / dprCap;
       var viewH = canvas.height / dprCap;
-      var posX = portrait ? 0.36 : 0.40;
+      var posX = layerPosX();
       var cursorUv = [curX * 0.5 + 0.5, curY * 0.5 + 0.5];
       var t = now * 0.001;
 
@@ -376,7 +415,7 @@
         var L = layers[i];
         var A = L.amt;
         var sx = -curX * A.x;
-        var sy = -curY * A.y + scrollYpx * (L.key === "sky" ? 1 : L.key === "field" ? 0.7 : 0.4);
+        var sy = -curY * A.y + scrollYpx * scrollAmt(L.key);
         gl.activeTexture(gl.TEXTURE0);
         gl.bindTexture(gl.TEXTURE_2D, L.tex);
         gl.uniform2f(U.u_view, viewW, viewH);
