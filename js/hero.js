@@ -147,9 +147,9 @@
       pos: { portrait: 0.36, landscape: 0.40 },
       scroll: { sky: 1, field: 0.7, figures: 0.4 },
       amt: {
-        sky:     { x: 94,  y: 58, scale: 1.34, zoom: 1.03,  tilt: 0.10, haze: 0.016, ripple: 0.0075, grain: 0.016 },
-        field:   { x: 42,  y: 28, scale: 1.24, zoom: 1.045, tilt: 0.07, haze: 0.003, ripple: 0.0,    grain: 0.01 },
-        figures: { x: -13, y: -9, scale: 1.16, zoom: 1.055, tilt: 0.03, haze: 0.0,   ripple: 0.0,    grain: 0.008 }
+        sky:     { x: 94,  y: 58, scale: 1.34, zoom: 1.03,  tilt: 0.10, haze: 0.016, ripple: 0.0075, grain: 0.028 },
+        field:   { x: 42,  y: 28, scale: 1.24, zoom: 1.045, tilt: 0.07, haze: 0.003, ripple: 0.0,    grain: 0.02 },
+        figures: { x: -13, y: -9, scale: 1.16, zoom: 1.055, tilt: 0.03, haze: 0.0,   ripple: 0.0,    grain: 0.016 }
       }
     },
     tunnel: {
