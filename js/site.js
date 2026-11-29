@@ -118,7 +118,61 @@
 
   // Forms with no backend yet show the live site success copy.
   document.querySelectorAll("form[data-local-form]").forEach(function (form) {
-    form.addEventListener("submit", function (e) { e.preventDefault(); form.classList.add("is-success"); });
+    if (form.closest(".abduct-copy-ghost")) return;
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      if (form.classList.contains("is-success")) return;
+      var take = form.querySelector(".abduct-btn");
+      if (take && !reduce) {
+        take.classList.remove("is-hovering");
+        take.classList.add("is-leaving");
+        setTimeout(function () { form.classList.add("is-success"); }, 300);
+      } else {
+        form.classList.add("is-success");
+      }
+    });
+  });
+
+  // Abduct Me: split Take Me into letters and lift them on hover, focus, press, and submit.
+  document.querySelectorAll(".abduct-btn").forEach(function (btn) {
+    if (btn.closest(".abduct-copy-ghost")) return;
+    var raw = (btn.textContent || "").trim();
+    if (!raw || btn.querySelector(".abduct-btn-label")) return;
+    btn.setAttribute("aria-label", raw);
+    btn.textContent = "";
+    var label = document.createElement("span");
+    label.className = "abduct-btn-label";
+    label.setAttribute("aria-hidden", "true");
+    var i = 0;
+    raw.toUpperCase().split("").forEach(function (ch) {
+      var s = document.createElement("span");
+      if (ch === " ") {
+        s.className = "abduct-space";
+        s.innerHTML = "&nbsp;";
+      } else {
+        s.className = "abduct-letter";
+        s.style.setProperty("--i", String(i));
+        s.textContent = ch;
+        i += 1;
+      }
+      label.appendChild(s);
+    });
+    var echo = document.createElement("span");
+    echo.className = "abduct-btn-echo";
+    echo.setAttribute("aria-hidden", "true");
+    echo.textContent = raw.toUpperCase();
+    btn.appendChild(label);
+    btn.appendChild(echo);
+    if (reduce) return;
+    function enter() { if (!btn.classList.contains("is-leaving")) btn.classList.add("is-hovering"); }
+    function leave() { btn.classList.remove("is-hovering"); }
+    btn.addEventListener("pointerenter", enter);
+    btn.addEventListener("pointerleave", leave);
+    btn.addEventListener("focus", enter);
+    btn.addEventListener("blur", function () { if (!btn.matches(":hover")) leave(); });
+    btn.addEventListener("pointerdown", function (e) {
+      if (e.pointerType === "touch" || e.pointerType === "pen") enter();
+    });
   });
 
   // Gazette: full article folds open beneath the quote.

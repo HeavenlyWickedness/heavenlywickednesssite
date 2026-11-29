@@ -514,35 +514,72 @@ body.in-cast .hdr.is-solid { background: linear-gradient(to bottom, rgba(6,5,5,.
   overflow: visible;
 }
 .abduct-copy .form input::placeholder { color: transparent; }
-.abduct-take {
+.abduct-btn {
   position: relative;
-  overflow: visible;
+  overflow: hidden;
 }
-.abduct-take-ufo {
+.abduct-btn-label {
+  display: inline-block;
+  position: relative;
+  z-index: 1;
+}
+.abduct-letter,
+.abduct-space {
+  display: inline-block;
+}
+.abduct-letter {
+  transform-origin: 50% 100%;
+  will-change: transform, filter, opacity;
+  transition:
+    transform .55s cubic-bezier(.22, .8, .2, 1),
+    filter .5s ease,
+    opacity .5s ease;
+  transition-delay: calc(var(--i, 0) * 38ms);
+}
+.abduct-space { width: .4em; }
+.abduct-btn-echo {
   position: absolute;
-  left: 50%;
-  bottom: calc(100% + 6px);
-  width: min(72px, 22vw);
-  height: auto;
-  margin: 0;
-  transform: translateX(-50%) translateY(14px) scale(.55);
-  opacity: 0;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  letter-spacing: inherit;
+  text-transform: inherit;
   pointer-events: none;
-  transform-origin: 50% 80%;
-  filter: drop-shadow(0 4px 10px rgba(0,0,0,.65));
-  transition: opacity .4s ease, transform .5s cubic-bezier(.2, .85, .2, 1);
-  z-index: 3;
+  opacity: 0;
+  filter: blur(5px);
+  transform: scaleY(1.28) translateY(3px);
+  transform-origin: 50% 50%;
+  transition:
+    opacity .42s ease .26s,
+    filter .42s ease .26s,
+    transform .48s cubic-bezier(.22, .8, .2, 1) .26s;
 }
-.abduct-take:hover .abduct-take-ufo,
-.abduct-take:focus-within .abduct-take-ufo,
-.abduct-take.is-pressed .abduct-take-ufo {
+.abduct-btn.is-hovering .abduct-letter,
+.abduct-btn:focus-visible .abduct-letter {
+  transform: translateY(-18px) scaleY(1.62);
+  filter: blur(3.6px);
+  opacity: 0;
+}
+.abduct-btn.is-hovering .abduct-btn-echo,
+.abduct-btn:focus-visible .abduct-btn-echo {
   opacity: 1;
-  transform: translateX(-50%) translateY(0) scale(1);
-  animation: abduct-ufo-float 2.2s ease-in-out .45s infinite;
+  filter: blur(0);
+  transform: none;
 }
-@keyframes abduct-ufo-float {
-  0%, 100% { transform: translateX(-50%) translateY(0) scale(1); }
-  50% { transform: translateX(-50%) translateY(-7px) scale(1.04); }
+.abduct-btn.is-leaving .abduct-letter {
+  transform: translateY(-36px) scaleY(2.05);
+  filter: blur(7px);
+  opacity: 0;
+  transition-duration: .28s, .26s, .26s;
+  transition-delay: calc(var(--i, 0) * 16ms);
+}
+.abduct-btn.is-leaving .abduct-btn-echo {
+  opacity: 0;
+  filter: blur(6px);
+  transform: translateY(-22px) scaleY(1.55);
+  transition-duration: .22s, .22s, .22s;
+  transition-delay: 0s, 0s, 0s;
 }
 .abduct-copy-ghost {
   position: absolute;
@@ -566,7 +603,6 @@ body.in-cast .hdr.is-solid { background: linear-gradient(to bottom, rgba(6,5,5,.
     padding: calc(48svh - var(--hdr)) 18px 64px;
   }
   .opening.abduct-hero h2 { font-size: clamp(18px, 5.6vw, 24px); letter-spacing: .06em; margin-bottom: 14px; }
-  .abduct-take-ufo { width: min(64px, 28vw); }
   .abduct-copy p { font-size: 16px; }
   .abduct-copy .form { margin-top: 18px; }
 }
@@ -722,11 +758,20 @@ body.in-cast .hdr.is-solid { background: linear-gradient(to bottom, rgba(6,5,5,.
   .js .abduct-copy,
   .js .abduct-copy-main { opacity: 1; filter: none; transform: none; }
   .abduct-copy-ghost { display: none !important; }
-  .abduct-take-ufo {
-    transition: opacity .25s ease !important;
-    transition-duration: .25s !important;
-    animation: none !important;
-    transform: translateX(-50%) translateY(0) scale(1);
+  .abduct-btn.is-hovering,
+  .abduct-btn:focus-visible {
+    opacity: .72;
+  }
+  .abduct-letter,
+  .abduct-btn-echo {
+    transform: none !important;
+    filter: none !important;
+    opacity: 1 !important;
+    transition: none !important;
+  }
+  .abduct-btn.is-leaving .abduct-letter,
+  .abduct-btn.is-leaving .abduct-btn-echo {
+    opacity: 0 !important;
   }
   .scene img { opacity: .9; transform: none; }
   .js .gazette-over { opacity: 1; transform: none; }
