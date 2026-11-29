@@ -268,109 +268,11 @@ body.menu-open .menu nav a:nth-child(5) { transition-delay: .2s; }
 .scene.short { height: 56vh; height: 56svh; }
 .scene .veil { background: linear-gradient(to bottom, var(--ink), rgba(0,0,0,0) 22%, rgba(0,0,0,0) 78%, var(--ink)); }
 
-/* Story still: close to the native frame so top and bottom crop stay minimal.
-   A larger feathered fade on every side, and the neighbouring text sits in that fade. */
-.scene.short.story-still {
-  height: auto;
-  min-height: 0;
-  display: block;
-  padding: 0;
-  margin: 0;
-}
-.scene.short.story-still .story-still-frame {
-  position: relative;
-  width: 100%;
-  height: max(32svh, calc(100vw * 814 / 2000));
-  overflow: hidden;
-  -webkit-mask-image: linear-gradient(
-    to bottom,
-    transparent 0%,
-    rgba(0,0,0,.3) 5%,
-    rgba(0,0,0,.7) 10%,
-    #000 18%,
-    #000 82%,
-    rgba(0,0,0,.7) 90%,
-    rgba(0,0,0,.3) 95%,
-    transparent 100%
-  );
-  mask-image: linear-gradient(
-    to bottom,
-    transparent 0%,
-    rgba(0,0,0,.3) 5%,
-    rgba(0,0,0,.7) 10%,
-    #000 18%,
-    #000 82%,
-    rgba(0,0,0,.7) 90%,
-    rgba(0,0,0,.3) 95%,
-    transparent 100%
-  );
-}
-.scene.short.story-still img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 60% 50%;
-  -webkit-mask-image: linear-gradient(
-    to right,
-    transparent 0%,
-    rgba(0,0,0,.4) 6%,
-    #000 14%,
-    #000 86%,
-    rgba(0,0,0,.4) 94%,
-    transparent 100%
-  );
-  mask-image: linear-gradient(
-    to right,
-    transparent 0%,
-    rgba(0,0,0,.4) 6%,
-    #000 14%,
-    #000 86%,
-    rgba(0,0,0,.4) 94%,
-    transparent 100%
-  );
-}
-.scene.short.story-still .veil {
-  background: linear-gradient(
-    to bottom,
-    var(--ink) 0%,
-    rgba(0,0,0,.45) 8%,
-    rgba(0,0,0,.12) 16%,
-    rgba(0,0,0,0) 24%,
-    rgba(0,0,0,0) 76%,
-    rgba(0,0,0,.12) 84%,
-    rgba(0,0,0,.45) 92%,
-    var(--ink) 100%
-  );
-}
-@media (min-width: 800px) {
-  .scene.short.story-still img {
-    -webkit-mask-image: linear-gradient(
-      to right,
-      transparent 0%,
-      rgba(0,0,0,.4) 4%,
-      #000 10%,
-      #000 90%,
-      rgba(0,0,0,.4) 96%,
-      transparent 100%
-    );
-    mask-image: linear-gradient(
-      to right,
-      transparent 0%,
-      rgba(0,0,0,.4) 4%,
-      #000 10%,
-      #000 90%,
-      rgba(0,0,0,.4) 96%,
-      transparent 100%
-    );
-  }
-}
-
 /* Passages */
 .passage { padding: clamp(48px, 9vh, 100px) 0; }
 .passage.center { padding-bottom: 0; }
 .passage.center .lede { margin-bottom: 0; }
-.passage.tight { padding: 0 0 clamp(32px, 6vh, 60px); }
-.passage.tight .prose { padding-top: 0; }
+.passage.synopsis { padding-top: clamp(28.8px, 5.4vh, 60px); }
 .quote {
   font-family: var(--display); font-weight: 400;
   font-size: clamp(26px, 4.4vw, 50px); line-height: 1.28; letter-spacing: .01em;
@@ -385,6 +287,7 @@ body.menu-open .menu nav a:nth-child(5) { transition-delay: .2s; }
 .prose p { color: #d4cfc9; }
 .label { width: min(220px, 52vw); margin: 0 auto 28px; opacity: .92; }
 .label.sm { width: min(170px, 44vw); }
+.label.wide { width: min(312px, 52.8vw); margin: 0 auto 16.8px; }
 .label.invert { filter: invert(1); }
 
 /* Gazette: the quote sits over the tunnel clip, the full article folds open beneath it. */
@@ -547,10 +450,20 @@ body.in-cast .hdr.is-solid { background: linear-gradient(to bottom, rgba(0,0,0,.
 .credits dt { font-size: 10px; letter-spacing: .32em; text-transform: uppercase; color: var(--dust); margin: 0 0 8px; }
 .credits dd { margin: 0 auto; max-width: 34ch; font-family: var(--display); font-size: 14px; letter-spacing: .14em; text-transform: uppercase; line-height: 1.9; }
 
-/* The ask: black only, the couple still now lives in the top hero. */
+/* The ask: group photo sized to the button row, in place of the signature. */
 .ask { position: relative; display: grid; place-items: center; overflow: hidden; background: #000; padding: clamp(56px, 9vh, 88px) 20px clamp(48px, 8vh, 76px); }
-.ask-inner { position: relative; z-index: 1; text-align: center; padding: 0; max-width: 640px; }
+.ask-inner { position: relative; z-index: 1; text-align: center; padding: 0; width: 100%; max-width: 640px; min-width: 0; }
 .ask .sig { width: min(380px, 76vw); margin: 0 auto 28px; }
+.ask-cta { width: max-content; max-width: 100%; min-width: 0; margin: 0 auto; }
+.ask-shot { width: 0; min-width: 100%; margin: 0 auto 28px; overflow: hidden; line-height: 0; }
+.ask-shot picture, .ask-shot img { width: 100%; height: auto; display: block; }
+.ask-shot img {
+  transform: scale(1) translate3d(0,0,0);
+  transform-origin: 50% 50%;
+  transition: transform .7s var(--slow);
+  will-change: transform;
+}
+.ask-cta .note { width: 0; min-width: 100%; }
 .ask p { font-size: 16px; color: var(--bone); margin-bottom: 30px; }
 .ask p.note { color: var(--royal); }
 
@@ -905,6 +818,7 @@ body.in-cast .hdr.is-solid { background: linear-gradient(to bottom, rgba(0,0,0,.
   *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; transition-delay: 0s !important; scroll-behavior: auto !important; }
   body::after { animation: none; }
   .hero-grain { animation: none; }
+  .ask-shot img { transform: none !important; transition: none !important; }
   .js .threshold .mark, .js .threshold .note, .js .threshold .btn-row, .js .opening-inner > *, .js .opening > img.bg, .js .opening > picture.bg img { opacity: 1; filter: none; transform: none; }
   .js .opening > img.bg,
   .js .opening > picture.bg img { opacity: .7; }

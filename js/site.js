@@ -383,4 +383,26 @@
     }, { rootMargin: "300px 0px" }).observe(v);
   });
 
+
+  // Closing ask group photo: a small pointer-follow zoom, fine pointers only.
+  (function () {
+    var wrap = document.querySelector("[data-ask-shot]");
+    if (!wrap || reduce) return;
+    var fine = window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+    if (!fine) return;
+    var img = wrap.querySelector("img");
+    if (!img) return;
+    function move(e) {
+      var r = wrap.getBoundingClientRect();
+      var x = ((e.clientX - r.left) / r.width) * 2 - 1;
+      var y = ((e.clientY - r.top) / r.height) * 2 - 1;
+      if (x < -1) x = -1; if (x > 1) x = 1;
+      if (y < -1) y = -1; if (y > 1) y = 1;
+      img.style.transform = "perspective(900px) rotateX(" + (-y * 1.5).toFixed(2) + "deg) rotateY(" + (x * 2).toFixed(2) + "deg) scale(1.03) translate3d(" + (x * 8).toFixed(1) + "px," + (y * 6).toFixed(1) + "px,0)";
+    }
+    function leave() { img.style.transform = ""; }
+    wrap.addEventListener("pointermove", move);
+    wrap.addEventListener("pointerleave", leave);
+  })();
+
 })();
