@@ -53,13 +53,65 @@
   }
   window.addEventListener("deviceorientation", onOrient);
 
+  var isTunnel = (root.getAttribute("data-preset") || "home") === "tunnel";
+  var scrollVel = 0;
+  var lastSY = window.scrollY || 0;
+  var lastST = performance.now();
+  var moshCur = 0;
+  var moshBorn = performance.now();
+  var copyEl = document.querySelector(".abduct-copy");
+
   function updateScroll() {
     var y = window.scrollY || 0;
     var cap = window.innerHeight * 0.1;
     scrollYpx = clamp(y * 0.28, 0, cap);
+    var now = performance.now();
+    var dt = Math.max(0.008, (now - lastST) / 1000);
+    scrollVel = (y - lastSY) / dt;
+    lastSY = y;
+    lastST = now;
   }
   window.addEventListener("scroll", updateScroll, { passive: true });
   updateScroll();
+
+  if (isTunnel && copyEl) {
+    var main = copyEl.querySelector(".abduct-copy-main") || copyEl;
+    var ghost = document.createElement("div");
+    ghost.className = "abduct-copy-ghost";
+    ghost.setAttribute("aria-hidden", "true");
+    var clone = main.cloneNode(true);
+    ghost.appendChild(clone);
+    copyEl.appendChild(ghost);
+    moshCur = 0.82;
+  }
+
+  function tickMosh(dt, now) {
+    if (!isTunnel) return 0;
+    var age = (now - moshBorn) / 1000;
+    var reveal = 0;
+    if (age < 1.2) {
+      reveal = age < 0.16 ? 0.9 : Math.exp(-(age - 0.16) * 3.1) * 0.75;
+    }
+    var fromScroll = clamp(Math.abs(scrollVel) / 1700, 0, 1);
+    var target = Math.max(reveal, fromScroll);
+    moshCur = lerp(moshCur, target, 1 - Math.exp(-dt * 9));
+    if (moshCur < 0.008) moshCur = 0;
+    scrollVel *= Math.exp(-dt * 4.6);
+    if (copyEl) {
+      var sliceY = (20 + (now * 0.013) % 60);
+      var sliceH = 6 + moshCur * 16;
+      var sliceX = ((hashish(now * 0.04) - 0.5) * moshCur * 28);
+      copyEl.style.setProperty("--mosh", moshCur.toFixed(3));
+      copyEl.style.setProperty("--slice-y", sliceY.toFixed(1) + "%");
+      copyEl.style.setProperty("--slice-h", sliceH.toFixed(1) + "%");
+      copyEl.style.setProperty("--slice-x", sliceX.toFixed(1) + "px");
+    }
+    return moshCur;
+  }
+  function hashish(n) {
+    var x = Math.sin(n * 127.1) * 43758.5453;
+    return x - Math.floor(x);
+  }
 
   if (window.IntersectionObserver) {
     var io = new IntersectionObserver(function (ents) {
@@ -71,17 +123,6 @@
     running = document.visibilityState !== "hidden";
   });
 
-
-  var glass = document.querySelector(".abduct-glass");
-  if (glass && !isTouch) {
-    window.addEventListener("mousemove", function (e) {
-      var r = glass.getBoundingClientRect();
-      var x = ((e.clientX - r.left) / Math.max(r.width, 1)) * 100;
-      var y = ((e.clientY - r.top) / Math.max(r.height, 1)) * 100;
-      glass.style.setProperty("--sheen-x", x.toFixed(2) + "%");
-      glass.style.setProperty("--sheen-y", y.toFixed(2) + "%");
-    }, { passive: true });
-  }
 
   // Pixel travel at full cursor throw. Negative means the layer moves toward the cursor.
   // data-preset="home" is the default so the homepage markup can stay as it is.
@@ -155,6 +196,7 @@
       var ease = 1 - Math.exp(-dt * 4.4);
       curX = lerp(curX, targetX, ease);
       curY = lerp(curY, targetY, ease);
+      tickMosh(dt, now);
       imgs.forEach(function (item) {
         var L = item.L;
         var px = -curX * L.x;
@@ -212,6 +254,7 @@
     "uniform float u_ripple;",
     "uniform float u_grain;",
     "uniform float u_alphaMul;",
+    "uniform float u_mosh;",
 
     "float hash(vec2 p){",
     "  return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);",
@@ -270,7 +313,33 @@
     "    float push = exp(-r * 2.5);",
     "    uv += dir * (wave * u_ripple + push * u_ripple * 0.6);",
     "  }",
-    "  vec4 col = texture2D(u_tex, uv);",
+    "  if (u_mosh > 0.001) {",
+    "    vec2 blk = floor(v_uv * vec2(36.0, 20.0));",
+    "    float hn = hash(blk + floor(u_time * 10.0));",
+    "    float h2 = hash(blk + 13.7);",
+    "    if (hn > 0.72) {",
+    "      uv.x += (h2 - 0.5) * u_mosh * 0.09;",
+    "      uv.y += (hash(blk + 4.2) - 0.5) * u_mosh * 0.02;",
+    "    }",
+    "    float row = hash(vec2(floor(v_uv.y * 42.0), floor(u_time * 7.0)));",
+    "    if (row > 0.86) {",
+    "      uv.x += (row - 0.5) * u_mosh * 0.16;",
+    "    }",
+    "  }",
+    "  vec4 col;",
+    "  if (u_mosh > 0.001) {",
+    "    float sp = u_mosh * 0.007;",
+    "    vec4 cr = texture2D(u_tex, uv + vec2(sp, 0.0));",
+    "    vec4 cg = texture2D(u_tex, uv);",
+    "    vec4 cb = texture2D(u_tex, uv - vec2(sp, 0.0));",
+    "    col = vec4(cr.r, cg.g, cb.b, max(max(cr.a, cg.a), cb.a));",
+    "    float streak = hash(vec2(floor(v_uv.y * 64.0), floor(u_time * 13.0)));",
+    "    if (streak > 0.92) {",
+    "      col.rgb += vec3(0.18, 0.04, 0.03) * u_mosh;",
+    "    }",
+    "  } else {",
+    "    col = texture2D(u_tex, uv);",
+    "  }",
     "  if (u_grain > 0.0) {",
     "    float g = hash(v_uv * u_view + u_time * 60.0) * 2.0 - 1.0;",
     "    col.rgb += g * u_grain * col.a;",
@@ -316,7 +385,7 @@
   gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
 
   var U = {};
-  ["u_tex", "u_view", "u_img", "u_pos", "u_shift", "u_scale", "u_time", "u_cursor", "u_tilt", "u_zoom", "u_haze", "u_ripple", "u_grain", "u_alphaMul"].forEach(function (n) {
+  ["u_tex", "u_view", "u_img", "u_pos", "u_shift", "u_scale", "u_time", "u_cursor", "u_tilt", "u_zoom", "u_haze", "u_ripple", "u_grain", "u_alphaMul", "u_mosh"].forEach(function (n) {
     U[n] = gl.getUniformLocation(prog, n);
   });
   gl.uniform1i(U.u_tex, 0);
@@ -398,6 +467,7 @@
       var ease = 1 - Math.exp(-dt * 4.4);
       curX = lerp(curX, targetX, ease);
       curY = lerp(curY, targetY, ease);
+      var moshNow = tickMosh(dt, now);
 
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.clearColor(0.04, 0.01, 0.01, 1);
@@ -431,6 +501,7 @@
         gl.uniform1f(U.u_ripple, A.ripple);
         gl.uniform1f(U.u_grain, A.grain);
         gl.uniform1f(U.u_alphaMul, L.alpha);
+        gl.uniform1f(U.u_mosh, moshNow);
         gl.drawArrays(gl.TRIANGLES, 0, 6);
       }
     }
