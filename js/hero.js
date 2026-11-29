@@ -508,3 +508,18 @@
     requestAnimationFrame(frame);
   }
 })();
+
+/* Abduct Me: show the UFO above Take Me on press, for touch. */
+(function () {
+  var wrap = document.querySelector(".abduct-take");
+  if (!wrap) return;
+  var hide;
+  function pulse() {
+    wrap.classList.add("is-pressed");
+    clearTimeout(hide);
+    hide = setTimeout(function () { wrap.classList.remove("is-pressed"); }, 900);
+  }
+  wrap.addEventListener("pointerdown", function (e) {
+    if (e.pointerType === "touch" || e.pointerType === "pen") pulse();
+  });
+})();

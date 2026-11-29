@@ -458,8 +458,8 @@ body.in-cast .hdr.is-solid { background: linear-gradient(to bottom, rgba(6,5,5,.
   z-index: 1;
   pointer-events: none;
   background:
-    radial-gradient(80% 70% at 50% 38%, rgba(0,0,0,0) 0%, rgba(0,0,0,.05) 62%, rgba(0,0,0,.28) 100%),
-    linear-gradient(to bottom, rgba(6,5,5,.2), rgba(6,5,5,0) 22%, rgba(6,5,5,0) 58%, rgba(6,5,5,.62));
+    radial-gradient(90% 80% at 50% 40%, rgba(0,0,0,0) 0%, rgba(0,0,0,.04) 60%, rgba(0,0,0,.22) 100%),
+    linear-gradient(to bottom, rgba(6,5,5,.18), rgba(6,5,5,0) 20%, rgba(6,5,5,0) 44%, rgba(6,5,5,.2) 58%, rgba(6,5,5,.55) 82%, rgba(6,5,5,.72));
 }
 .opening.abduct-hero .opening-inner {
   position: relative;
@@ -484,28 +484,9 @@ body.in-cast .hdr.is-solid { background: linear-gradient(to bottom, rgba(6,5,5,.
   --slice-h: 10%;
   --slice-x: 0px;
 }
-.abduct-copy::before {
-  content: "";
-  position: absolute;
-  left: 50%;
-  top: -6%;
-  transform: translateX(-50%);
-  width: 160%;
-  height: 170%;
-  pointer-events: none;
-  z-index: 0;
-  background: radial-gradient(ellipse 55% 45% at 50% 22%, rgba(0,0,0,.48), rgba(0,0,0,.12) 46%, transparent 72%);
-}
 .abduct-copy-main {
   position: relative;
   z-index: 1;
-}
-.opening.abduct-hero .ufo {
-  position: relative;
-  display: block;
-  width: min(55px, 13vw);
-  margin: 0 auto 8px;
-  filter: drop-shadow(0 3px 8px rgba(0,0,0,.7));
 }
 .opening.abduct-hero h2 {
   position: relative;
@@ -515,11 +496,6 @@ body.in-cast .hdr.is-solid { background: linear-gradient(to bottom, rgba(6,5,5,.
   letter-spacing: .07em;
   line-height: 1.28;
   font-weight: 500;
-  text-shadow:
-    calc(var(--mosh, 0) * 3px) 0 rgba(255, 50, 40, .7),
-    calc(var(--mosh, 0) * -3px) 0 rgba(40, 210, 255, .5),
-    0 1px 2px rgba(0,0,0,.8),
-    0 2px 18px rgba(0,0,0,.65);
 }
 .abduct-copy p {
   position: relative;
@@ -529,17 +505,44 @@ body.in-cast .hdr.is-solid { background: linear-gradient(to bottom, rgba(6,5,5,.
   font-size: clamp(16px, 1.85vw, 19px);
   line-height: 1.55;
   letter-spacing: .01em;
-  text-shadow:
-    calc(var(--mosh, 0) * 2px) 0 rgba(255, 50, 40, .55),
-    calc(var(--mosh, 0) * -2px) 0 rgba(40, 210, 255, .4),
-    0 1px 2px rgba(0,0,0,.75),
-    0 2px 14px rgba(0,0,0,.5);
 }
 .abduct-copy .form {
   position: relative;
   margin: 22px auto 0;
   max-width: 28rem;
   text-align: left;
+  overflow: visible;
+}
+.abduct-copy .form input::placeholder { color: transparent; }
+.abduct-take {
+  position: relative;
+  overflow: visible;
+}
+.abduct-take-ufo {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 6px);
+  width: min(72px, 22vw);
+  height: auto;
+  margin: 0;
+  transform: translateX(-50%) translateY(14px) scale(.55);
+  opacity: 0;
+  pointer-events: none;
+  transform-origin: 50% 80%;
+  filter: drop-shadow(0 4px 10px rgba(0,0,0,.65));
+  transition: opacity .4s ease, transform .5s cubic-bezier(.2, .85, .2, 1);
+  z-index: 3;
+}
+.abduct-take:hover .abduct-take-ufo,
+.abduct-take:focus-within .abduct-take-ufo,
+.abduct-take.is-pressed .abduct-take-ufo {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0) scale(1);
+  animation: abduct-ufo-float 2.2s ease-in-out .45s infinite;
+}
+@keyframes abduct-ufo-float {
+  0%, 100% { transform: translateX(-50%) translateY(0) scale(1); }
+  50% { transform: translateX(-50%) translateY(-7px) scale(1.04); }
 }
 .abduct-copy-ghost {
   position: absolute;
@@ -562,8 +565,8 @@ body.in-cast .hdr.is-solid { background: linear-gradient(to bottom, rgba(6,5,5,.
   .opening.abduct-hero .opening-inner {
     padding: calc(48svh - var(--hdr)) 18px 64px;
   }
-  .opening.abduct-hero .ufo { width: min(45px, 14.5vw); margin-bottom: 6px; }
   .opening.abduct-hero h2 { font-size: clamp(18px, 5.6vw, 24px); letter-spacing: .06em; margin-bottom: 14px; }
+  .abduct-take-ufo { width: min(64px, 28vw); }
   .abduct-copy p { font-size: 16px; }
   .abduct-copy .form { margin-top: 18px; }
 }
@@ -719,6 +722,12 @@ body.in-cast .hdr.is-solid { background: linear-gradient(to bottom, rgba(6,5,5,.
   .js .abduct-copy,
   .js .abduct-copy-main { opacity: 1; filter: none; transform: none; }
   .abduct-copy-ghost { display: none !important; }
+  .abduct-take-ufo {
+    transition: opacity .25s ease !important;
+    transition-duration: .25s !important;
+    animation: none !important;
+    transform: translateX(-50%) translateY(0) scale(1);
+  }
   .scene img { opacity: .9; transform: none; }
   .js .gazette-over { opacity: 1; transform: none; }
   .js .fund .bar span { transform: none; }
