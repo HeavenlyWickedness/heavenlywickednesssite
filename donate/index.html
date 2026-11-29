@@ -16,7 +16,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/css/site.css?v=7385bb2e">
+  <link rel="stylesheet" href="/css/site.css?v=383f8b91">
+  <link rel="preload" as="image" type="image/avif" href="/assets/img/donate-hero-1400.avif" imagesrcset="/assets/img/donate-hero-800.avif 800w, /assets/img/donate-hero-1400.avif 1400w, /assets/img/donate-hero-2000.avif 2000w, /assets/img/donate-hero-3200.avif 3200w, /assets/img/donate-hero-3360.avif 3360w" imagesizes="100vw" fetchpriority="high">
 </head>
 <body>
 <a class="skip" href="#page">Skip to Content</a>
@@ -42,8 +43,11 @@
 </div>
 <main id="page">
 
-<section class="opening">
-  <img class="bg" src="/assets/img/redpair-800.webp" srcset="/assets/img/redpair-800.webp 800w, /assets/img/redpair-1400.webp 1400w, /assets/img/redpair-2000.webp 2000w" sizes="100vw" alt="" width="2000" height="1374" fetchpriority="high" decoding="async">
+<section class="opening donate-hero">
+  <picture class="bg">
+  <source type="image/avif" srcset="/assets/img/donate-hero-800.avif 800w, /assets/img/donate-hero-1400.avif 1400w, /assets/img/donate-hero-2000.avif 2000w, /assets/img/donate-hero-3200.avif 3200w, /assets/img/donate-hero-3360.avif 3360w" sizes="100vw">
+  <img class="bg" src="/assets/img/donate-hero-800.webp" srcset="/assets/img/donate-hero-800.webp 800w, /assets/img/donate-hero-1400.webp 1400w, /assets/img/donate-hero-2000.webp 2000w, /assets/img/donate-hero-3200.webp 3200w, /assets/img/donate-hero-3360.webp 3360w" sizes="100vw" alt="A man in a purple sweater stands in a cornfield and looks up." width="3360" height="1369" fetchpriority="high" decoding="async">
+</picture>
   <div class="veil" aria-hidden="true"></div>
   <div class="opening-inner">
     <h1>Donate</h1>
@@ -114,6 +118,6 @@
     <p class="copy">© 2026 Heavenly Wickedness LLC. All rights reserved.</p>
   </div>
 </footer>
-<script src="/js/site.js?v=7385bb2e" defer></script>
+<script src="/js/site.js?v=383f8b91" defer></script>
 </body>
 </html>
