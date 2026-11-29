@@ -175,6 +175,93 @@
     });
   });
 
+
+  // Homepage Shop / Donate: a slow ooze warp with a light datamosh tear on hover, focus, or press.
+  (function () {
+    var buttons = document.querySelectorAll(".ooze-btn");
+    if (!buttons.length) return;
+    var svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("class", "ooze-svg");
+    svg.setAttribute("aria-hidden", "true");
+    svg.setAttribute("focusable", "false");
+    buttons.forEach(function (btn, idx) {
+      var raw = (btn.textContent || "").trim();
+      if (!raw || btn.querySelector(".ooze-label")) return;
+      btn.setAttribute("aria-label", raw);
+      btn.textContent = "";
+      var label = document.createElement("span");
+      label.className = "ooze-label";
+      label.setAttribute("aria-hidden", "true");
+      label.textContent = raw;
+      var ghost = document.createElement("span");
+      ghost.className = "ooze-ghost";
+      ghost.setAttribute("aria-hidden", "true");
+      ghost.textContent = raw;
+      var fid = "ooze-f-" + idx;
+      var filter = document.createElementNS("http://www.w3.org/2000/svg", "filter");
+      filter.setAttribute("id", fid);
+      filter.setAttribute("x", "-40%");
+      filter.setAttribute("y", "-40%");
+      filter.setAttribute("width", "180%");
+      filter.setAttribute("height", "180%");
+      filter.setAttribute("color-interpolation-filters", "sRGB");
+      var turb = document.createElementNS("http://www.w3.org/2000/svg", "feTurbulence");
+      turb.setAttribute("type", "fractalNoise");
+      turb.setAttribute("baseFrequency", "0.02 0.05");
+      turb.setAttribute("numOctaves", "2");
+      turb.setAttribute("seed", String(3 + idx));
+      turb.setAttribute("result", "n");
+      var anim = document.createElementNS("http://www.w3.org/2000/svg", "animate");
+      anim.setAttribute("attributeName", "baseFrequency");
+      anim.setAttribute("dur", "3s");
+      anim.setAttribute("values", "0.016 0.04;0.034 0.08;0.016 0.04");
+      anim.setAttribute("repeatCount", "indefinite");
+      turb.appendChild(anim);
+      var disp = document.createElementNS("http://www.w3.org/2000/svg", "feDisplacementMap");
+      disp.setAttribute("in", "SourceGraphic");
+      disp.setAttribute("in2", "n");
+      disp.setAttribute("scale", "0");
+      disp.setAttribute("xChannelSelector", "R");
+      disp.setAttribute("yChannelSelector", "G");
+      filter.appendChild(turb);
+      filter.appendChild(disp);
+      svg.appendChild(filter);
+      ghost.style.filter = "url(#" + fid + ")";
+      btn.appendChild(label);
+      btn.appendChild(ghost);
+      var rampTok = 0;
+      function ramp(to, ms) {
+        var from = parseFloat(disp.getAttribute("scale")) || 0;
+        var t0 = performance.now();
+        var tok = ++rampTok;
+        function tick(now) {
+          if (tok !== rampTok) return;
+          var p = Math.min(1, (now - t0) / ms);
+          var e = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+          disp.setAttribute("scale", String(from + (to - from) * e));
+          if (p < 1) requestAnimationFrame(tick);
+        }
+        requestAnimationFrame(tick);
+      }
+      function enter() {
+        btn.classList.add("is-hovering");
+        if (!reduce) ramp(7, 1100);
+      }
+      function leave() {
+        btn.classList.remove("is-hovering");
+        if (!reduce) ramp(0, 1100);
+      }
+      btn.addEventListener("pointerenter", enter);
+      btn.addEventListener("pointerleave", leave);
+      btn.addEventListener("focus", enter);
+      btn.addEventListener("blur", function () { if (!btn.matches(":hover")) leave(); });
+      btn.addEventListener("pointerdown", function (e) {
+        if (e.pointerType === "touch" || e.pointerType === "pen") enter();
+      });
+    });
+    if (svg.childNodes.length) document.body.appendChild(svg);
+  })();
+
   // Gazette: full article folds open beneath the quote.
   document.querySelectorAll("[data-gazette-toggle]").forEach(function (btn) {
     var panel = document.getElementById(btn.getAttribute("aria-controls"));
