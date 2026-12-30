@@ -58,11 +58,13 @@
       <div class="abduct-copy-main">
         <h2>Yes, I want to be abducted…</h2>
         <p>Get first access to the Official Teaser, screening announcements, first peek at new merch drops, behind the scenes content, and a few minutes’ warning before the invasion.</p>
-        <form class="form" data-local-form>
+        <form class="form" method="post" data-abduct-signup data-endpoint="https://script.google.com/macros/s/AKfycbzBWn7VlFi3EwQGSl29Vv_CHtmIjGSICpFO8SCNdbEi5jfS3DSYc49GaP8XQZeFt43d8w/exec">
           <div class="fields">
             <label for="email">INPUT EMAIL</label>
             <input id="email" name="email" type="email" required autocomplete="email">
+            <div class="signup-trap" aria-hidden="true" style="position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden;"><label for="signup-website">Leave this field empty</label><input id="signup-website" name="honeypot" type="text" tabindex="-1" autocomplete="off"></div>
             <button class="btn btn-wide abduct-btn" type="submit">Take me</button>
+            <p class="form-error" role="alert" hidden style="margin:12px 0 0;color:#ece5d4;font-size:14px;"></p>
           </div>
           <div class="form-success" role="status">
         <h2>You’ve been abducted.</h2>
@@ -72,7 +74,7 @@
         </form>
       </div>
     </div>
-    <!-- The live Squarespace newsletter block is not connected to a storage list. This form shows the success copy locally until a new list tool is connected. See the migration plan. -->
+    <!-- Abduct Me signups are sent to the Google Apps Script endpoint in data-endpoint. -->
   </div>
 </section>
 
@@ -91,5 +93,6 @@
   </div>
 </footer>
 <script src="/js/site.js?v=51e992f3" defer></script>
+<script src="/js/abduct-signup.js?v=51cf0f7c" defer></script>
 </body>
 </html>
